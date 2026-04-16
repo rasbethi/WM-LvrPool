@@ -112,7 +112,12 @@ export default function ModulesPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Modules</h1>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Module Catalog</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Define the modules that exist in the system, including code, department, credits, and active status.
+          </p>
+        </div>
         <Button onClick={openCreate}>
           <Plus className="h-4 w-4 mr-1" />
           Add module

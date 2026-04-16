@@ -11,6 +11,7 @@ from .services import (
     get_academic_my_workload,
     get_academic_history,
     get_academic_group_summary,
+    get_academic_department_breakdown,
 )
 
 
@@ -104,6 +105,19 @@ class AcademicGroupSummaryView(APIView):
         if not year:
             return Response({"detail": "year is required."}, status=status.HTTP_400_BAD_REQUEST)
         data = get_academic_group_summary(request.user.id, int(year))
+        if data is None:
+            return Response({"detail": "Academic profile not found."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(data)
+
+
+class AcademicDepartmentBreakdownView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        year = request.query_params.get("year")
+        if not year:
+            return Response({"detail": "year is required."}, status=status.HTTP_400_BAD_REQUEST)
+        data = get_academic_department_breakdown(request.user.id, int(year))
         if data is None:
             return Response({"detail": "Academic profile not found."}, status=status.HTTP_404_NOT_FOUND)
         return Response(data)

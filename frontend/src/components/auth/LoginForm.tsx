@@ -42,7 +42,7 @@ export function LoginForm() {
             <Input
               id="username"
               type="text"
-              placeholder="e.g. admin or Alex Wilson"
+              placeholder="e.g. admin or sam.bennett"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
@@ -78,13 +78,13 @@ export function LoginForm() {
               )}
               {(error.includes("credentials") || error.includes("active account")) && (
                 <p className="text-xs text-muted-foreground">
-                  Demo: admin / admin123. Or run in backend: python manage.py seed_workload
+                  Demo: admin / admin123. Academic demo users use clean usernames like sam.bennett / sam.bennett123.
                 </p>
               )}
             </div>
           )}
           <p className="text-xs text-muted-foreground text-center">
-            Demo: admin / admin123 · Academics: full name / full name123
+            Demo: admin / admin123 · Academics: clean usernames like sam.bennett / sam.bennett123
           </p>
           <Button type="submit" className="w-full h-11 text-base font-semibold" disabled={loading}>
             {loading ? "Signing in…" : "Sign in"}

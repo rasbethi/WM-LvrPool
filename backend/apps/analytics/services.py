@@ -262,3 +262,61 @@ def get_academic_group_summary(
             "over_110": utilisation_buckets["over_110"],
         },
     }
+
+
+def get_academic_department_breakdown(
+    user_id: int,
+    academic_year_id: int,
+) -> Optional[List[Dict[str, Any]]]:
+    """
+    Privacy-safe per-academic stacked breakdown for the logged-in academic's department only.
+    The logged-in academic is labelled "You"; peers are anonymised as "Peer 1", "Peer 2", etc.
+    """
+    try:
+        academic = Academic.objects.get(user_id=user_id)
+    except Academic.DoesNotExist:
+        return None
+
+    qs = (
+        WorkloadAllocation.objects.filter(
+            academic_year_id=academic_year_id,
+            academic__department=academic.department,
+            academic__is_active=True,
+        )
+        .select_related("academic")
+        .order_by("-teaching_hours", "-research_hours", "-admin_hours", "academic__id")
+    )
+
+    rows: List[Dict[str, Any]] = []
+    peer_num = 0
+    for alloc in qs:
+        total = calculate_total_hours(alloc.teaching_hours, alloc.research_hours, alloc.admin_hours)
+        label = "You" if alloc.academic_id == academic.id else None
+        if label is None:
+            peer_num += 1
+            label = f"Peer {peer_num}"
+        rows.append(
+            {
+                "label": label,
+                "teaching_hours": round(float(alloc.teaching_hours), 2),
+                "research_hours": round(float(alloc.research_hours), 2),
+                "admin_hours": round(float(alloc.admin_hours), 2),
+                "total_hours": round(float(total), 2),
+                "is_you": alloc.academic_id == academic.id,
+            }
+        )
+
+    if not rows:
+        rows.append(
+            {
+                "label": "You",
+                "teaching_hours": 0,
+                "research_hours": 0,
+                "admin_hours": 0,
+                "total_hours": 0,
+                "is_you": True,
+            }
+        )
+
+    rows.sort(key=lambda r: (-r["total_hours"], 0 if r["is_you"] else 1, r["label"]))
+    return rows

@@ -149,10 +149,77 @@ export const api = {
     },
     myWorkload: (token: string, year: number) =>
       request<MyWorkload>("/api/academic/my-workload?year=" + year, { token }),
+    academicDepartmentBreakdown: (token: string, year: number) =>
+      request<AcademicDepartmentBreakdownItem[]>(
+        "/api/academic/department-breakdown?year=" + year,
+        { token }
+      ),
     history: (token: string) =>
       request<HistoryItem[]>("/api/academic/history", { token }),
     groupSummary: (token: string, year: number) =>
       request<GroupSummary>("/api/academic/group-summary?year=" + year, { token }),
+    myModuleAssignments: (token: string, year: number) =>
+      request<MyModuleAssignmentsResponse>(
+        "/api/academic/my-module-assignments?year=" + year,
+        { token }
+      ),
+  },
+  modulePlanning: {
+    listOfferings: (
+      token: string,
+      params?: { year?: number; dept?: number; module?: number }
+    ) => {
+      const q = new URLSearchParams();
+      if (params?.year != null) q.set("year", String(params.year));
+      if (params?.dept != null) q.set("dept", String(params.dept));
+      if (params?.module != null) q.set("module", String(params.module));
+      const query = q.toString();
+      return request<Paginated<ModuleOffering>>(
+        `/api/module-offerings${query ? `?${query}` : ""}`,
+        { token }
+      );
+    },
+    createOffering: (
+      token: string,
+      data: { module: number; academic_year: number; semester?: string; required_hours: number }
+    ) =>
+      request<ModuleOffering>("/api/module-offerings", { method: "POST", body: data, token }),
+    updateOffering: (
+      token: string,
+      id: number,
+      data: Partial<{ module: number; academic_year: number; semester: string; required_hours: number }>
+    ) =>
+      request<ModuleOffering>(`/api/module-offerings/${id}`, { method: "PATCH", body: data, token }),
+    deleteOffering: (token: string, id: number) =>
+      request(`/api/module-offerings/${id}`, { method: "DELETE", token }),
+    listAssignments: (
+      token: string,
+      params?: { year?: number; dept?: number; module?: number; offering?: number }
+    ) => {
+      const q = new URLSearchParams();
+      if (params?.year != null) q.set("year", String(params.year));
+      if (params?.dept != null) q.set("dept", String(params.dept));
+      if (params?.module != null) q.set("module", String(params.module));
+      if (params?.offering != null) q.set("offering", String(params.offering));
+      const query = q.toString();
+      return request<Paginated<TeachingAssignment>>(
+        `/api/teaching-assignments${query ? `?${query}` : ""}`,
+        { token }
+      );
+    },
+    createAssignment: (
+      token: string,
+      data: { offering: number; academic: number; assigned_hours: number }
+    ) =>
+      request<TeachingAssignment>("/api/teaching-assignments", { method: "POST", body: data, token }),
+    updateAssignment: (
+      token: string,
+      id: number,
+      data: Partial<{ offering: number; academic: number; assigned_hours: number }>
+    ) =>
+      request<TeachingAssignment>(`/api/teaching-assignments/${id}`, { method: "PATCH", body: data, token }),
+    deleteAssignment: (token: string, id: number) =>
+      request(`/api/teaching-assignments/${id}`, { method: "DELETE", token }),
   },
 };
 
@@ -287,6 +354,15 @@ export interface MyWorkload {
   status: string;
 }
 
+export interface AcademicDepartmentBreakdownItem {
+  label: string;
+  teaching_hours: number;
+  research_hours: number;
+  admin_hours: number;
+  total_hours: number;
+  is_you: boolean;
+}
+
 export interface HistoryItem {
   year_label: string;
   academic_year_id: number;
@@ -297,4 +373,54 @@ export interface GroupSummary {
   department_name: string;
   academic_year_id: number;
   distribution: { under_90: number; "90_110": number; over_110: number };
+}
+
+export interface Paginated<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+export interface ModuleOffering {
+  id: number;
+  module: number;
+  module_detail?: Module;
+  academic_year: number;
+  academic_year_detail?: AcademicYear;
+  semester: string;
+  required_hours: string;
+  total_assigned_hours: string;
+  remaining_hours: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface TeachingAssignment {
+  id: number;
+  offering: number;
+  offering_detail?: ModuleOffering;
+  academic: number;
+  academic_detail?: Academic;
+  assigned_hours: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface MyModuleAssignmentsResponse {
+  academic_year_id: number;
+  assignments: Array<{
+    id: number;
+    assigned_hours: string;
+    offering_id: number;
+    module_id: number;
+    module_code: string | null;
+    module_name: string;
+    department_name: string;
+    academic_year_id: number;
+    academic_year_label: string;
+    semester: string;
+    offering_required_hours: string;
+  }>;
+  total_assigned_teaching_hours: string;
 }

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Lock, Unlock } from "lucide-react";
+import { Plus, Pencil, Trash2, Lock } from "lucide-react";
 
 export default function YearsPage() {
   const { token } = useAuth();
@@ -123,10 +123,16 @@ export default function YearsPage() {
                   checked={form.is_locked}
                   onChange={(e) => setForm((f) => ({ ...f, is_locked: e.target.checked }))}
                   className="rounded border-input"
+                  disabled={!!editing?.is_locked}
                 />
                 <span className="text-sm">Locked (no allocation edits)</span>
               </label>
             </div>
+            {editing?.is_locked && (
+              <p className="text-xs text-muted-foreground">
+                This year is already locked and cannot be unlocked.
+              </p>
+            )}
             <div className="flex gap-2">
               <Button onClick={save}>Save</Button>
               <Button variant="outline" onClick={() => { setEditing(null); setCreating(false); }}>
@@ -166,14 +172,11 @@ export default function YearsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => toggleLock(y)}
-                          title={y.is_locked ? "Unlock" : "Lock"}
+                          onClick={() => !y.is_locked && toggleLock(y)}
+                          title={y.is_locked ? "Already locked" : "Lock"}
+                          disabled={y.is_locked}
                         >
-                          {y.is_locked ? (
-                            <Unlock className="h-4 w-4" />
-                          ) : (
-                            <Lock className="h-4 w-4" />
-                          )}
+                          <Lock className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => openEdit(y)}>
                           <Pencil className="h-4 w-4" />

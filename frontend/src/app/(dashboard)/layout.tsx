@@ -20,6 +20,8 @@ import {
   Sun,
   ChevronDown,
   BookOpenCheck,
+  Layers3,
+  BookMarked,
 } from "lucide-react";
 import { useState, useRef, useEffect as useEffectDom } from "react";
 import { cn } from "@/lib/cn";
@@ -28,13 +30,15 @@ import { useYears } from "@/hooks/useYears";
 const adminNav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/academics", label: "Academics", icon: Users },
-  { href: "/modules", label: "Modules", icon: BookOpenCheck },
+  { href: "/modules", label: "Module Catalog", icon: BookOpenCheck },
   { href: "/years", label: "Years", icon: Calendar },
   { href: "/allocations", label: "Allocations", icon: ClipboardList },
+  { href: "/module-workload-planning", label: "Teaching Planning", icon: Layers3 },
 ];
 
 const academicNav = [
   { href: "/my-workload", label: "My Workload", icon: BookOpen },
+  { href: "/my-module-assignments", label: "My Module Assignments", icon: BookMarked },
   { href: "/history", label: "History", icon: History },
   { href: "/group-summary", label: "Group Summary", icon: BarChart3 },
 ];

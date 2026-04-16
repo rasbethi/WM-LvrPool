@@ -6,6 +6,7 @@ from .views import (
     AcademicMyWorkloadView,
     AcademicHistoryView,
     AcademicGroupSummaryView,
+    AcademicDepartmentBreakdownView,
 )
 
 urlpatterns = [
@@ -15,4 +16,5 @@ urlpatterns = [
     path("academic/my-workload", AcademicMyWorkloadView.as_view(), name="academic-my-workload"),
     path("academic/history", AcademicHistoryView.as_view(), name="academic-history"),
     path("academic/group-summary", AcademicGroupSummaryView.as_view(), name="academic-group-summary"),
+    path("academic/department-breakdown", AcademicDepartmentBreakdownView.as_view(), name="academic-department-breakdown"),
 ]
